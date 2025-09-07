@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Event Management System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffecd2);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        .shape:nth-child(1) { width: 80px; height: 80px; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 120px; height: 120px; left: 20%; animation-delay: 2s; }
+        .shape:nth-child(3) { width: 60px; height: 60px; left: 70%; animation-delay: 4s; }
+        .shape:nth-child(4) { width: 100px; height: 100px; left: 80%; animation-delay: 6s; }
+        .shape:nth-child(5) { width: 140px; height: 140px; left: 50%; animation-delay: 8s; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.7; }
+            50% { transform: translateX(-50%) scale(1.2); opacity: 0.3; }
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.3);
+            background: linear-gradient(45deg, #fff, #f0f0f0, #fff);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 15px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .nav-tab {
+            padding: 15px 30px;
+            margin: 0 8px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-tab:hover::before {
+            left: 100%;
+        }
+
+        .nav-tab:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.2));
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,107,107,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: slideInUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .tab-content h2 {
+            color: #2c3e50;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 3px solid transparent;
+            border-radius: 15px;
+            font-size: 16px;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4) border-box;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            background: linear-gradient(rgba(255,255,255,0.95), rgba(255,255,255,0.95)) padding-box,
+                        linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4) border-box;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .event-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .event-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            padding: 2px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            border-radius: inherit;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: xor;
+            -webkit-mask-composite: xor;
+        }
+
+        .event-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .event-card:hover::before {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffecd2);
+            background-size: 200% 200%;
+            animation: borderShimmer 2s infinite;
+        }
+
+        @keyframes borderShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .event-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .event-details {
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 20px;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a, #fee140);
+            box-shadow: 0 6px 20px rgba(250, 112, 154, 0.4);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            box-shadow: 0 6px 20px rgba(168, 237, 234, 0.4);
+        }
+
+        .report-section {
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .report-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #ff6b6b, #4ecdc4) border-box;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .report-content {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+            color: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .feedback-stars {
+            color: #ffd700;
+            font-size: 1.4rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #28a745;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.2);
+            animation: slideInRight 0.5s ease;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #f8d7da, #f1b0b7);
+            color: #721c24;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #dc3545;
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.2);
+            animation: slideInRight 0.5s ease;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.5rem; }
+            .nav-tabs { flex-direction: column; gap: 10px; }
+            .nav-tab { margin: 0; }
+            .event-list { grid-template-columns: 1fr; }
+            .tab-content { padding: 25px; }
+            .event-actions { justify-content: center; }
+        }
+
+        /* Loading animation for dynamic content */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Particle effect for background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: particleFloat 15s infinite linear;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <!-- Particle System -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Campus Event Management</h1>
+            <p>✨ Webknot Technologies - Campus Drive Assignment ✨</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('admin', event)">👨‍💼 Admin Portal</button>
+            <button class="nav-tab" onclick="switchTab('student', event)">👨‍🎓 Student Portal</button>
+            <button class="nav-tab" onclick="switchTab('reports', event)">📊 Reports</button>
+        </div>
+
+        <!-- Admin Portal -->
+        <div id="admin" class="tab-content active">
+            <h2>🏛️ Admin Portal - Create Amazing Events</h2>
+            
+            <div id="admin-message"></div>
+            
+            <form id="event-form">
+                <div class="form-group">
+                    <label for="college-select">🏫 College:</label>
+                    <select id="college-select" required>
+                        <option value="">Select College</option>
+                        <option value="1">🎯 REVA UNIVERSITY</option>
+                        <option value="2">🚀 NITTE University</option>
+                        <option value="3">💎 MVIT COLLEGE</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-name">🎪 Event Name:</label>
+                    <input type="text" id="event-name" required placeholder="e.g., Tech Hackathon 2025 🚀">
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-type">📋 Event Type:</label>
+                    <select id="event-type" required>
+                        <option value="">Select Type</option>
+                        <option value="Workshop">🛠️ Workshop</option>
+                        <option value="Hackathon">💻 Hackathon</option>
+                        <option value="Tech Talk">🎤 Tech Talk</option>
+                        <option value="Fest">🎉 Fest</option>
+                        <option value="Seminar">📚 Seminar</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-date">📅 Event Date:</label>
+                    <input type="date" id="event-date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-description">📝 Description:</label>
+                    <textarea id="event-description" rows="4" placeholder="Tell us about this amazing event... ✨"></textarea>
+                </div>
+                
+                <button type="submit" class="btn">🚀 Create Spectacular Event</button>
+            </form>
+        </div>
+
+        <!-- Student Portal -->
+        <div id="student" class="tab-content">
+            <h2>🎓 Student Portal - Join Amazing Events</h2>
+            
+            <div id="student-message"></div>
+            
+            <div class="form-group">
+                <label for="student-name">👤 Your Name:</label>
+                <input type="text" id="student-name" placeholder="Enter your awesome name 😊">
+            </div>
+            
+            <div class="form-group">
+                <label for="student-email">📧 Your Email:</label>
+                <input type="email" id="student-email" placeholder="your.email@awesome.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="student-college">🏫 Your College:</label>
+                <select id="student-college">
+                    <option value="">Select Your College</option>
+                    <option value="1">🎯 REVA UNIVERSITY</option>
+                    <option value="2">🚀 NITTE University</option>
+                    <option value="3">💎 MVIT College</option>
+                </select>
+            </div>
+            
+            <div id="events-list" class="event-list"></div>
+        </div>
+
+        <!-- Reports -->
+        <div id="reports" class="tab-content">
+            <h2>📊 Event Reports & Analytics Dashboard</h2>
+            
+            <div class="report-section">
+                <div class="report-title">🌟 System Overview</div>
+                <div class="report-content">
+                    <div class="stat-grid" id="overview-stats"></div>
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <div class="report-title">🏆 Event Popularity Report</div>
+                <div class="report-content" id="popularity-report"></div>
+            </div>
+            
+            <div class="report-section">
+                <div class="report-title">👥 Student Participation Report</div>
+                <div class="report-content" id="participation-report"></div>
+            </div>
+            
+            <div class="report-section">
+                <div class="report-title">🥇 Top 3 Most Active Students</div>
+                <div class="report-content" id="active-students-report"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Particle system for background
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = Math.random() * 8 + 4 + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Initialize particles
+        createParticles();
+
+        // In-memory data storage (simulating database)
+        let data = {
+            colleges: [
+                { id: 1, name: "REVA University" },
+                { id: 2, name: "NITTE University" },
+                { id: 3, name: "MVIT College" }
+            ],
+            events: [],
+            registrations: [],
+            attendance: [],
+            feedback: []
+        };
+
+        // Tab switching with animation
+        function switchTab(tabName, event) {
+            // Remove active class from all tabs and contents
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding content
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            // Load content based on tab
+            if (tabName === 'student') {
+                displayEvents();
+            } else if (tabName === 'reports') {
+                generateReports();
+            }
+        }
+
+        // Event creation with enhanced feedback
+        document.getElementById('event-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Add loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.innerHTML = '<div class="loading"></div> Creating...';
+            submitBtn.disabled = true;
+            
+            setTimeout(() => {
+                const eventData = {
+                    id: Date.now(),
+                    collegeId: parseInt(document.getElementById('college-select').value),
+                    name: document.getElementById('event-name').value,
+                    type: document.getElementById('event-type').value,
+                    date: document.getElementById('event-date').value,
+                    description: document.getElementById('event-description').value,
+                    createdAt: new Date().toISOString()
+                };
+                
+                data.events.push(eventData);
+                showMessage('admin-message', '🎉 Event created successfully! Students will love it! ✨', 'success');
+                this.reset();
+                
+                // Reset button
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }, 1500);
+        });
+
+        // Display events for students with enhanced UI
+        function displayEvents() {
+            const eventsList = document.getElementById('events-list');
+            const studentCollege = document.getElementById('student-college').value;
+            
+            if (!studentCollege) {
+                eventsList.innerHTML = '<div style="text-align: center; color: #666; font-size: 1.2rem; padding: 40px;">🏫 Please select your college to discover amazing events! ✨</div>';
+                return;
+            }
+            
+            const collegeEvents = data.events.filter(event => event.collegeId == studentCollege);
+            
+            if (collegeEvents.length === 0) {
+                eventsList.innerHTML = '<div style="text-align: center; color: #666; font-size: 1.2rem; padding: 40px;">🔍 No events available for your college yet. Check back soon! 🌟</div>';
+                return;
+            }
+            
+            eventsList.innerHTML = collegeEvents.map(event => `
+                <div class="event-card">
+                    <div class="event-title">${event.name}</div>
+                    <div class="event-details">
+                        <strong>🎯 Type:</strong> ${event.type}<br>
+                        <strong>📅 Date:</strong> ${new Date(event.date).toLocaleDateString()}<br>
+                        <strong>📝 Description:</strong> ${event.description || 'An amazing event awaits! ✨'}
+                    </div>
+                    <div class="event-actions">
+                        <button class="btn btn-small btn-success" onclick="registerForEvent(${event.id})">
+                            📝 Register Now
+                        </button>
+                        <button class="btn btn-small btn-warning" onclick="markAttendance(${event.id})">
+                            ✅ Check-in
+                        </button>
+                        <button class="btn btn-small btn-info" onclick="submitFeedback(${event.id})">
+                            ⭐ Give Feedback
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Student registration with enhanced feedback
+        function registerForEvent(eventId) {
+            const studentName = document.getElementById('student-name').value;
+            const studentEmail = document.getElementById('student-email').value;
+            
+            if (!studentName || !studentEmail) {
+                showMessage('student-message', '❌ Please enter your name and email first! We need to know who you are! 😊', 'error');
+                return;
+            }
+            
+            // Check for duplicate registration
+            const existingRegistration = data.registrations.find(reg => 
+                reg.eventId === eventId && reg.studentEmail === studentEmail
+            );
+            
+            if (existingRegistration) {
+                showMessage('student-message', '⚠️ You are already registered for this event! Get ready to have fun! 🎉', 'error');
+                return;
+            }
+            
+            const registration = {
+                id: Date.now(),
+                eventId: eventId,
+                studentName: studentName,
+                studentEmail: studentEmail,
+                registeredAt: new Date().toISOString()
+            };
+            
+            data.registrations.push(registration);
+            showMessage('student-message', '🎉 Successfully registered! We can\'t wait to see you there! ✨', 'success');
+        }
+
+        // Mark attendance with enhanced validation
+        function markAttendance(eventId) {
+            const studentEmail = document.getElementById('student-email').value;
+            
+            if (!studentEmail) {
+                showMessage('student-message', '❌ Please enter your email first! How else can we track your awesome attendance? 📧', 'error');
+                return;
+            }
+            
+            // Check if registered
+            const registration = data.registrations.find(reg => 
+                reg.eventId === eventId && reg.studentEmail === studentEmail
+            );
+            
+            if (!registration) {
+                showMessage('student-message', '⚠️ You must register for the event first! Don\'t worry, it\'s super easy! 😊', 'error');
+                return;
+            }
+            
+            // Check if already marked attendance
+            const existingAttendance = data.attendance.find(att => 
+                att.eventId === eventId && att.studentEmail === studentEmail
+            );
+            
+            if (existingAttendance) {
+                showMessage('student-message', '✅ Attendance already marked! You\'re all set, superstar! 🌟', 'error');
+                return;
+            }
+            
+            const attendance = {
+                id: Date.now(),
+                eventId: eventId,
+                studentEmail: studentEmail,
+                checkedInAt: new Date().toISOString()
+            };
+            
+            data.attendance.push(attendance);
+            showMessage('student-message', '🎉 Attendance marked successfully! Welcome to the event! ✨', 'success');
+        }
+
+        // Submit feedback with enhanced UI
+        function submitFeedback(eventId) {
+            const studentEmail = document.getElementById('student-email').value;
+            
+            if (!studentEmail) {
+                showMessage('student-message', '❌ Please enter your email first! We value your feedback! 💭', 'error');
+                return;
+            }
+            
+            // Check if attended
+            const attendance = data.attendance.find(att => 
+                att.eventId === eventId && att.studentEmail === studentEmail
+            );
+            
+            if (!attendance) {
+                showMessage('student-message', '⚠️ You must attend the event to give feedback! We can\'t wait to hear your thoughts! 🎤', 'error');
+                return;
+            }
+            
+            // Check if already gave feedback
+            const existingFeedback = data.feedback.find(f => 
+                f.eventId === eventId && f.studentEmail === studentEmail
+            );
+            
+            if (existingFeedback) {
+                showMessage('student-message', '⭐ Thank you! You already gave us amazing feedback! 🙏', 'error');
+                return;
+            }
+            
+            const rating = prompt('🌟 Please rate this amazing event (1-5 stars):\n1 ⭐ - Needs improvement\n2 ⭐⭐ - Good\n3 ⭐⭐⭐ - Great\n4 ⭐⭐⭐⭐ - Excellent\n5 ⭐⭐⭐⭐⭐ - Outstanding!');
+            const ratingNum = parseInt(rating);
+            
+            if (!rating || ratingNum < 1 || ratingNum > 5) {
+                showMessage('student-message', '❌ Please provide a valid rating between 1-5 stars! Your opinion matters! ⭐', 'error');
+                return;
+            }
+            
+            const feedback = {
+                id: Date.now(),
+                eventId: eventId,
+                studentEmail: studentEmail,
+                rating: ratingNum,
+                submittedAt: new Date().toISOString()
+            };
+            
+            data.feedback.push(feedback);
+            const stars = '⭐'.repeat(ratingNum);
+            showMessage('student-message', `🎉 Thank you for your ${stars} ${ratingNum}-star feedback! You rock! ✨`, 'success');
+        }
+
+        // Enhanced reports with beautiful visualizations
+        function generateReports() {
+            generateOverviewStats();
+            generatePopularityReport();
+            generateParticipationReport();
+            generateActiveStudentsReport();
+        }
+
+        function generateOverviewStats() {
+            const totalEvents = data.events.length;
+            const totalRegistrations = data.registrations.length;
+            const totalAttendance = data.attendance.length;
+            const totalFeedback = data.feedback.length;
+            const avgRating = data.feedback.length > 0 ? 
+                (data.feedback.reduce((sum, f) => sum + f.rating, 0) / data.feedback.length).toFixed(1) : 0;
+            
+            document.getElementById('overview-stats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-number">${totalEvents}</div>
+                    <div class="stat-label">🎪 Amazing Events</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalRegistrations}</div>
+                    <div class="stat-label">📝 Total Registrations</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalAttendance}</div>
+                    <div class="stat-label">✅ Students Attended</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${avgRating}</div>
+                    <div class="stat-label">⭐ Average Rating</div>
+                </div>
+            `;
+        }
+
+        function generatePopularityReport() {
+            const eventStats = data.events.map(event => {
+                const registrations = data.registrations.filter(reg => reg.eventId === event.id).length;
+                const attendance = data.attendance.filter(att => att.eventId === event.id).length;
+                const attendanceRate = registrations > 0 ? ((attendance / registrations) * 100).toFixed(1) : 0;
+                const avgRating = calculateAvgRating(event.id);
+                
+                return { ...event, registrations, attendance, attendanceRate, avgRating };
+            }).sort((a, b) => b.registrations - a.registrations);
+            
+            const reportHtml = eventStats.map((event, index) => `
+                <div class="event-card">
+                    <div class="event-title">${index + 1}. ${event.name} ${getEventIcon(event.type)}</div>
+                    <div class="event-details">
+                        <strong>🎯 Type:</strong> ${event.type}<br>
+                        <strong>📝 Registrations:</strong> ${event.registrations}<br>
+                        <strong>✅ Attendance:</strong> ${event.attendance} (${event.attendanceRate}%)<br>
+                        <strong>⭐ Rating:</strong> <span class="feedback-stars">${'⭐'.repeat(Math.round(event.avgRating))}</span> ${event.avgRating}/5
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('popularity-report').innerHTML = eventStats.length > 0 ? reportHtml : '<div style="text-align: center; color: #666; padding: 40px;">📊 No events created yet. Create your first amazing event! ✨</div>';
+        }
+
+        function generateParticipationReport() {
+            const studentStats = {};
+            
+            data.attendance.forEach(att => {
+                const registration = data.registrations.find(reg => 
+                    reg.eventId === att.eventId && reg.studentEmail === att.studentEmail
+                );
+                
+                if (registration) {
+                    if (!studentStats[att.studentEmail]) {
+                        studentStats[att.studentEmail] = {
+                            name: registration.studentName,
+                            email: att.studentEmail,
+                            eventsAttended: 0
+                        };
+                    }
+                    studentStats[att.studentEmail].eventsAttended++;
+                }
+            });
+            
+            const sortedStudents = Object.values(studentStats).sort((a, b) => b.eventsAttended - a.eventsAttended);
+            
+            const reportHtml = sortedStudents.map((student, index) => `
+                <div class="stat-card">
+                    <div class="stat-number">${student.eventsAttended}</div>
+                    <div class="stat-label">🎓 ${student.name}<br><small>📧 ${student.email}</small></div>
+                </div>
+            `).join('');
+            
+            document.getElementById('participation-report').innerHTML = `
+                <div class="stat-grid">${reportHtml || '<div style="text-align: center; color: #666; padding: 40px;">👥 No attendance data available yet. Students will start participating soon! 🌟</div>'}</div>
+            `;
+        }
+
+        function generateActiveStudentsReport() {
+            const studentStats = {};
+            
+            data.attendance.forEach(att => {
+                const registration = data.registrations.find(reg => 
+                    reg.eventId === att.eventId && reg.studentEmail === att.studentEmail
+                );
+                
+                if (registration) {
+                    if (!studentStats[att.studentEmail]) {
+                        studentStats[att.studentEmail] = {
+                            name: registration.studentName,
+                            email: att.studentEmail,
+                            eventsAttended: 0
+                        };
+                    }
+                    studentStats[att.studentEmail].eventsAttended++;
+                }
+            });
+            
+            const topStudents = Object.values(studentStats)
+                .sort((a, b) => b.eventsAttended - a.eventsAttended)
+                .slice(0, 3);
+            
+            const medals = ['🥇', '🥈', '🥉'];
+            const reportHtml = topStudents.map((student, index) => `
+                <div class="stat-card">
+                    <div class="stat-number">${medals[index]}</div>
+                    <div class="stat-label">
+                        <strong>${student.name}</strong><br>
+                        📧 ${student.email}<br>
+                        🎪 ${student.eventsAttended} events attended
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('active-students-report').innerHTML = `
+                <div class="stat-grid">${reportHtml || '<div style="text-align: center; color: #666; padding: 40px;">🏆 No participation data yet. The leaderboard will be exciting! 🌟</div>'}</div>
+            `;
+        }
+
+        function calculateAvgRating(eventId) {
+            const eventFeedbacks = data.feedback.filter(f => f.eventId === eventId);
+            if (eventFeedbacks.length === 0) return 0;
+            return (eventFeedbacks.reduce((sum, f) => sum + f.rating, 0) / eventFeedbacks.length).toFixed(1);
+        }
+
+        function getEventIcon(type) {
+            const icons = {
+                'Workshop': '🛠️',
+                'Hackathon': '💻',
+                'Tech Talk': '🎤',
+                'Fest': '🎉',
+                'Seminar': '📚'
+            };
+            return icons[type] || '🎪';
+        }
+
+        function showMessage(elementId, message, type) {
+            const messageEl = document.getElementById(elementId);
+            messageEl.innerHTML = `<div class="${type}-message">${message}</div>`;
+            setTimeout(() => {
+                messageEl.innerHTML = '';
+            }, 6000);
+        }
+
+        // Auto-refresh events when college is selected
+        document.getElementById('student-college').addEventListener('change', displayEvents);
+        
+        // Initialize with enhanced sample data
+        setTimeout(() => {
+            // Add sample events
+            data.events.push({
+                id: 1001,
+                collegeId: 1,
+                name: "AI & Machine Learning Masterclass",
+                type: "Workshop",
+                date: "2025-09-15",
+                description: "🤖 Dive deep into the world of AI and ML with hands-on coding sessions, real-world projects, and expert mentorship!",
+                createdAt: new Date().toISOString()
+            });
+            
+            data.events.push({
+                id: 1002,
+                collegeId: 1,
+                name: "TechFest 2025: Innovation Unleashed",
+                type: "Fest",
+                date: "2025-09-20",
+                description: "🚀 3-day epic tech festival with competitions, exhibitions, guest speakers, and amazing prizes!",
+                createdAt: new Date().toISOString()
+            });
+
+            data.events.push({
+                id: 1003,
+                collegeId: 2,
+                name: "Code Warriors Hackathon",
+                type: "Hackathon",
+                date: "2025-09-25",
+                description: "⚔️ 48-hour coding marathon to solve real-world problems and win incredible rewards!",
+                createdAt: new Date().toISOString()
+            });
+            
+            // Add sample registrations and attendance
+            data.registrations.push({
+                id: 2001,
+                eventId: 1001,
+                studentName: "VIBHA R ",
+                studentEmail: "vibha@awesome.com",
+                registeredAt: new Date().toISOString()
+            });
+
+            data.registrations.push({
+                id: 2002,
+                eventId: 1002,
+                studentName: "Sarah Chen",
+                studentEmail: "sarah@amazing.com",
+                registeredAt: new Date().toISOString()
+            });
+            
+            data.attendance.push({
+                id: 3001,
+                eventId: 1001,
+                studentEmail: "vibha@awesome.com",
+                checkedInAt: new Date().toISOString()
+            });
+            
+            data.feedback.push({
+                id: 4001,
+                eventId: 1001,
+                studentEmail: "vibha@awesome.com",
+                rating: 5,
+                submittedAt: new Date().toISOString()
+            });
+        }, 1000);
+
+        // Add some interactive effects
+        document.addEventListener('mousemove', (e) => {
+            const cards = document.querySelectorAll('.event-card, .stat-card');
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = (y - centerY) / 10;
+                    const rotateY = (centerX - x) / 10;
+                    
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+                } else {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
